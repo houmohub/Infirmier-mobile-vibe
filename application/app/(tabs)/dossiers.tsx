@@ -6,14 +6,16 @@ import { Ionicons } from '@expo/vector-icons';
 import { Btn, Card, CardTitle, Chip, EmptyState, Screen, SectionHeader, SyncBanner, TimelineItem, VisitStatusChip } from '@/components/ui';
 import { useTheme } from '@/theme/ThemeContext';
 import { radius, spacing, type } from '@/theme/tokens';
-import { constantesRecentes, transmissionsDAR, visitesDuJour } from '@/data/mock';
+import { constantesRecentes, transmissionsDAR, visitesDuJour, type Constante } from '@/data/mock';
+import { listerConstantes } from '@/data/repository';
+import { formatFr } from '@/data/horodatage';
 
-function EvolChart() {
+function EvolChart({ mesures }: { mesures: Constante[] }) {
   const { colors } = useTheme();
   return (
     <View style={{ marginTop: spacing.s }}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10, height: 110 }}>
-        {constantesRecentes.map((c) => (
+        {mesures.map((c) => (
           <View key={c.id} style={{ flex: 1, alignItems: 'center', gap: 4 }}>
             <Text style={[type.caption, { color: colors.primary, fontWeight: '800' }]}>{c.taSystolique}</Text>
             <View style={{ width: '60%', height: ((c.taSystolique - 120) / 30) * 70, borderRadius: 4, backgroundColor: colors.primarySoft }} />
@@ -28,6 +30,12 @@ function EvolChart() {
 export default function Dossiers() {
   const { colors } = useTheme();
   const [onglet, setOnglet] = React.useState<'const' | 'interv'>('const');
+  const [constantes, setConstantes] = React.useState<Constante[]>([]);
+
+  React.useEffect(() => {
+    listerConstantes('p1').then((enregistrees) => setConstantes(enregistrees));
+  }, []);
+  const mesures = [...constantes, ...constantesRecentes];
 
   return (
     <Screen>
@@ -57,14 +65,14 @@ export default function Dossiers() {
             <>
               <Card style={{ marginTop: spacing.l }}>
                 <CardTitle>Pression artérielle systolique — 30 derniers jours</CardTitle>
-                <EvolChart />
+                <EvolChart mesures={mesures} />
                 <Text style={[type.caption, { color: colors.text2, marginTop: 8 }]}>
                   Dernière mesure : 142 mmHg · au-dessus du seuil (140) — aide à la vigilance
                 </Text>
               </Card>
               <Card>
                 <CardTitle>Dernières mesures</CardTitle>
-                {constantesRecentes.map((c) => (
+                {mesures.map((c) => (
                   <View key={c.id} style={[styles.measure, { borderBottomColor: colors.border }]}>
                     <Text style={[type.bodyStrong, { color: colors.text }]}>{c.date}</Text>
                     <Text style={[type.caption, { color: colors.text2 }]}>

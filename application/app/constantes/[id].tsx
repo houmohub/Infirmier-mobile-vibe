@@ -1,11 +1,13 @@
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Btn, Card, Field, Screen, SyncBanner } from '@/components/ui';
 import { useTheme } from '@/theme/ThemeContext';
 import { spacing, type } from '@/theme/tokens';
 import { patientById, patientLabel } from '@/data/mock';
+import { enregistrerConstantes } from '@/data/repository';
+import { formatFr } from '@/data/horodatage';
 
 type Vital = { cle: string; label: string; valeur: string; unite: string; seuilHaut?: number; alerte?: boolean };
 
@@ -36,6 +38,40 @@ export default function Constantes() {
         return { ...v, valeur, alerte };
       }),
     );
+
+  const [commentaire, setCommentaire] = React.useState('TA à recontrôler lors de la prochaine visite (jeudi)');
+  const [confirmation, setConfirmation] = React.useState<string | null>(null);
+  const [enregistrement, setEnregistrement] = React.useState(false);
+
+  const enregistrer = async () => {
+    if (!patient) return;
+    setEnregistrement(true);
+    try {
+      const num = (cle: string) => {
+        const v = vitaux.find((x) => x.cle === cle);
+        if (!v) return undefined;
+        const n = Number(v.valeur.replace(',', '.'));
+        return Number.isNaN(n) ? undefined : n;
+      };
+      const enregistree = await enregistrerConstantes({
+        patientId: patient.id,
+        taSystolique: num('taSys'),
+        taDiastolique: num('taDia'),
+        frequenceCardiaque: num('fc'),
+        frequenceRespiratoire: num('fr'),
+        temperature: num('temp'),
+        spo2: num('spo2'),
+        glycemie: num('gly'),
+        poids: num('poids'),
+        taille: num('taille'),
+        douleur,
+        commentaire,
+      });
+      setConfirmation(formatFr(enregistree.date));
+    } finally {
+      setEnregistrement(false);
+    }
+  };
 
   const alertes = vitaux.filter((v) => v.alerte);
 
@@ -73,7 +109,13 @@ export default function Constantes() {
               >
                 <Text style={[type.label, { color: colors.text2 }]}>{v.label}</Text>
                 <View style={styles.vitalInput}>
-                  <Text style={{ fontSize: 22, fontWeight: '800', color: colors.text, flex: 1 }}>{v.valeur}</Text>
+                  <TextInput
+                    style={{ fontSize: 22, fontWeight: '800', color: colors.text, flex: 1, paddingVertical: 0 }}
+                    value={v.valeur}
+                    onChangeText={(t) => setValeur(v.cle, t)}
+                    keyboardType={v.cle === 'temp' || v.cle === 'gly' || v.cle === 'poids' ? 'decimal-pad' : 'number-pad'}
+                    accessibilityLabel={v.label}
+                  />
                   <Text style={[type.label, { color: colors.text3 }]}>{v.unite}</Text>
                 </View>
                 {v.alerte ? <Text style={[type.caption, { color: colors.danger, fontWeight: '800' }]}>⚠ Au-dessus du seuil ({v.seuilHaut})</Text> : null}
@@ -101,8 +143,16 @@ export default function Constantes() {
           </Card>
 
           <View style={{ marginTop: spacing.s }}>
-            <Field label="Commentaires" value="TA à recontrôler lors de la prochaine visite (jeudi)" multiline />
+            <Field label="Commentaires" value={commentaire} onChangeText={setCommentaire} multiline />
           </View>
+
+          {confirmation ? (
+            <Card style={{ backgroundColor: colors.successSoft, borderColor: colors.successSoft }}>
+              <Text style={[type.body, { color: colors.success, fontWeight: '700' }]}>
+                ✓ Constantes enregistrées le {confirmation} — horodatées et journalisées (sync_statut : local)
+              </Text>
+            </Card>
+          ) : null}
 
           {alertes.length > 0 ? (
             <Card style={{ backgroundColor: colors.primarySoft, borderColor: colors.primarySoft }}>
@@ -114,9 +164,9 @@ export default function Constantes() {
             </Card>
           ) : null}
 
-          <SyncBanner label="🕒 Mesure horodatée : 14/10/2025 · 9 h 12 — saisie hors ligne, à synchroniser" />
+          <SyncBanner label="🕒 Mesure horodatée à l'enregistrement — saisie hors ligne, à synchroniser" />
 
-          <Btn label="Enregistrer les constantes" onPress={() => router.back()} />
+          <Btn label={enregistrement ? 'Enregistrement…' : 'Enregistrer les constantes'} disabled={enregistrement} onPress={enregistrer} />
           <Btn label="Voir l'évolution dans l'historique" variant="ghost" onPress={() => router.push('/dossiers')} style={{ marginTop: spacing.s }} />
         </ScrollView>
       </SafeAreaView>

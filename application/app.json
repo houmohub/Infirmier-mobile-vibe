@@ -22,6 +22,14 @@
     },
     "experiments": {
       "typedRoutes": false
-    }
+    },
+    "plugins": [
+      [
+        "expo-sqlite",
+        {
+          "useSQLCipher": true
+        }
+      ]
+    ]
   }
 }

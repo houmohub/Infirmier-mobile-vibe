@@ -6,6 +6,8 @@ import { Btn, Card, CardTitle, Chip, Field, Screen, SyncBanner } from '@/compone
 import { useTheme } from '@/theme/ThemeContext';
 import { spacing, type } from '@/theme/tokens';
 import { patientById, patientLabel, visitesDuJour } from '@/data/mock';
+import { enregistrerIntervention } from '@/data/repository';
+import { formatFr } from '@/data/horodatage';
 
 const ACTES = [
   'Nettoyage plaie sérum physiologique',
@@ -21,10 +23,39 @@ export default function Intervention() {
   const visite = visitesDuJour.find((v) => v.id === id) ?? visitesDuJour[2];
   const patient = patientById(visite.patientId);
   const [actes, setActes] = React.useState<string[]>(['Nettoyage plaie sérum physiologique', 'Renouvellement pansement']);
-  const [terminerVisible, setTerminerVisible] = React.useState(false);
+  const [evaluation, setEvaluation] = React.useState('Bords réguliers, pas de signe infectieux. Exsudat modéré, propre.');
+  const [materiel, setMateriel] = React.useState('Compresses stériles, sérum phy 0,9 %, film transparent 10×12');
+  const [observations, setObservations] = React.useState("Patiente coopérative, douleur 2/10 au retrait de l'ancien pansement.");
+  const [resultats, setResultats] = React.useState('Cicatrisation en phase de bourgeonnement, évolution favorable.');
+  const [conduite, setConduite] = React.useState('Poursuivre pansement tous les 2 jours. Prochaine visite jeudi 16/10 à 9h00.');
+  const [confirmation, setConfirmation] = React.useState<string | null>(null);
+  const [enregistrement, setEnregistrement] = React.useState(false);
 
   const toggleActe = (acte: string) =>
     setActes((prev) => (prev.includes(acte) ? prev.filter((a) => a !== acte) : [...prev, acte]));
+
+  const persister = async (statut: 'brouillon' | 'terminee'): Promise<string> => {
+    setEnregistrement(true);
+    try {
+      const enregistree = await enregistrerIntervention({
+        visiteId: visite.id,
+        patientId: visite.patientId,
+        dateHeure: `${visite.heure}`,
+        motif: visite.motif,
+        typeSoin: visite.typeSoin,
+        evaluation,
+        actes,
+        materiel,
+        observations,
+        resultats,
+        conduite,
+        statut,
+      });
+      return formatFr(enregistree.horodatageCreation);
+    } finally {
+      setEnregistrement(false);
+    }
+  };
 
   if (!patient) return null;
 
@@ -62,7 +93,7 @@ export default function Intervention() {
 
           <Card style={{ marginTop: spacing.s }}>
             <CardTitle>Évaluation clinique</CardTitle>
-            <Field label="Observation" value="Bords réguliers, pas de signe infectieux. Exsudat modéré, propre." multiline />
+            <Field label="Observation" value={evaluation} onChangeText={setEvaluation} multiline />
             <Field label="Douleur (EVA / EN 0–10)" value="2 / 10" />
           </Card>
 
@@ -82,35 +113,47 @@ export default function Intervention() {
           </Card>
 
           <View style={{ marginTop: spacing.s }}>
-            <Field label="Matériel utilisé" value="Compresses stériles, sérum phy 0,9 %, film transparent 10×12" />
-            <Field label="Observations" value="Patiente coopérative, douleur 2/10 au retrait de l'ancien pansement." multiline />
-            <Field label="Résultats" value="Cicatrisation en phase de bourgeonnement, évolution favorable." multiline />
-            <Field label="Conduite à tenir" value="Poursuivre pansement tous les 2 jours. Prochaine visite jeudi 16/10 à 9h00." multiline />
+            <Field label="Matériel utilisé" value={materiel} onChangeText={setMateriel} />
+            <Field label="Observations" value={observations} onChangeText={setObservations} multiline />
+            <Field label="Résultats" value={resultats} onChangeText={setResultats} multiline />
+            <Field label="Conduite à tenir" value={conduite} onChangeText={setConduite} multiline />
           </View>
 
-          <SyncBanner label="⟳ Sauvegarde hors ligne locale — synchronisation dès le retour du réseau" />
+          <SyncBanner label="⟳ Sauvegarde hors ligne locale (SQLite chiffré) — synchronisation dès le retour du réseau" />
 
-          {terminerVisible ? (
-            <Card>
-              <CardTitle>Confirmer la fin d'intervention ?</CardTitle>
-              <Text style={[type.body, { color: colors.text2, marginBottom: spacing.m }]}>
-                L'intervention sera marquée Terminée, horodatée et synchronisée. Toute modification ultérieure restera traçable.
+          {confirmation ? (
+            <Card style={{ backgroundColor: colors.successSoft, borderColor: colors.successSoft }}>
+              <Text style={[type.body, { color: colors.success, fontWeight: '700' }]}>
+                ✓ {confirmation === 'terminee' ? 'Intervention terminée' : 'Brouillon enregistré'} — horodatée et journalisée
               </Text>
-              <Btn label="✓ Confirmer la fin" variant="accent" onPress={() => router.replace('/(tabs)')} />
-              <Btn label="Continuer l'intervention" variant="ghost" onPress={() => setTerminerVisible(false)} style={{ marginTop: spacing.s }} />
             </Card>
-          ) : (
-            <>
-              <Btn label="💗 Enregistrer les constantes" onPress={() => router.push(`/constantes/${patient.id}`)} />
-              <Btn
-                label="✓ Terminer l'intervention"
-                variant="accent"
-                onPress={() => setTerminerVisible(true)}
-                style={{ marginTop: spacing.m }}
-              />
-              <Btn label="Enregistrer en brouillon" variant="ghost" onPress={() => router.back()} style={{ marginTop: spacing.s }} />
-            </>
-          )}
+          ) : null}
+
+          <Btn
+            label={enregistrement ? 'Enregistrement…' : '💗 Enregistrer les constantes'}
+            disabled={enregistrement}
+            onPress={() => router.push(`/constantes/${patient.id}`)}
+          />
+          <Btn
+            label={enregistrement ? 'Enregistrement…' : '✓ Terminer l\'intervention'}
+            variant="accent"
+            disabled={enregistrement}
+            onPress={async () => {
+              await persister('terminee');
+              setConfirmation('terminee');
+            }}
+            style={{ marginTop: spacing.m }}
+          />
+          <Btn
+            label="Enregistrer en brouillon"
+            variant="ghost"
+            disabled={enregistrement}
+            onPress={async () => {
+              await persister('brouillon');
+              setConfirmation('brouillon');
+            }}
+            style={{ marginTop: spacing.s }}
+          />
         </ScrollView>
       </SafeAreaView>
     </Screen>

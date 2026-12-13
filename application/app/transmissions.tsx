@@ -5,13 +5,43 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Btn, Card, CardTitle, Field, Screen, SyncBanner, Chip } from '@/components/ui';
 import { useTheme } from '@/theme/ThemeContext';
 import { spacing, type } from '@/theme/tokens';
-import { patientById, patientLabel, transmissionsDAR } from '@/data/mock';
+import { patientById, patientLabel, transmissionsDAR as transmissionsDemo, type DAR } from '@/data/mock';
+import { enregistrerTransmission, listerTransmissions, listerAudit } from '@/data/repository';
+import { formatFr } from '@/data/horodatage';
 
 export default function Transmissions() {
   const { colors } = useTheme();
   const [donnees, setDonnees] = React.useState('');
   const [actions, setActions] = React.useState('');
   const [resultats, setResultats] = React.useState('');
+  const [patientId] = React.useState('p1');
+  const [liste, setListe] = React.useState<DAR[]>([]);
+  const [audit, setAudit] = React.useState<{ horodatage: string; action: string }[]>([]);
+  const [enregistrement, setEnregistrement] = React.useState(false);
+
+  React.useEffect(() => {
+    listerTransmissions(patientId).then((enregistrees) => {
+      setListe([...enregistrees, ...transmissionsDemo]);
+    });
+    listerAudit().then((entrees) =>
+      setAudit(entrees.filter((e) => e.entite === 'transmission').slice(0, 5).map((e) => ({ horodatage: e.horodatage, action: e.action }))),
+    );
+  }, [patientId]);
+
+  const enregistrer = async () => {
+    if (!donnees.trim() && !actions.trim() && !resultats.trim()) return;
+    setEnregistrement(true);
+    try {
+      const enregistree = await enregistrerTransmission({ patientId, donnees: donnees.trim(), actions: actions.trim(), resultats: resultats.trim() });
+      setListe((prev) => [enregistree, ...prev]);
+      setAudit((prev) => [{ horodatage: enregistree.date, action: 'creation' }, ...prev].slice(0, 5));
+      setDonnees('');
+      setActions('');
+      setResultats('');
+    } finally {
+      setEnregistrement(false);
+    }
+  };
 
   return (
     <Screen>
@@ -27,12 +57,13 @@ export default function Transmissions() {
         <ScrollView contentContainerStyle={{ padding: spacing.l, paddingBottom: spacing.xxxl }}>
           <SyncBanner label="🔐 Traçabilité active — toute modification est horodatée et conservée" tone="blue" />
 
-          {transmissionsDAR.map((t) => {
+          {liste.map((t) => {
             const patient = patientById(t.patientId);
+            const horodatage = t.date.includes('/') ? t.date : formatFr(t.date);
             return (
               <Card key={t.id} style={{ borderLeftWidth: 4, borderLeftColor: colors.primary }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-                  <Text style={[type.label, { color: colors.text2 }]}>{t.date}</Text>
+                  <Text style={[type.label, { color: colors.text2 }]}>{horodatage}</Text>
                   <Chip label={t.statut === 'validee' ? 'Validée' : 'Modifiée'} tone={t.statut === 'validee' ? 'green' : 'amber'} dot />
                 </View>
                 <Text style={[type.bodyStrong, { color: colors.text }]}>D — Données</Text>
@@ -54,9 +85,25 @@ export default function Transmissions() {
             <Field label="Données (D)" value={donnees} onChangeText={setDonnees} placeholder="Faits observés, mesures, constantes…" multiline />
             <Field label="Actions (A)" value={actions} onChangeText={setActions} placeholder="Soins réalisés, éducation, coordination…" multiline />
             <Field label="Résultats (R)" value={resultats} onChangeText={setResultats} placeholder="Réponse du patient, évaluation…" multiline />
-            <Field label="Auteur" value="Marc Dupont, IDE · 14/10/2025 9h25" editable={false} />
-            <Btn label="Enregistrer et horodater" onPress={() => router.back()} />
+            <Field label="Auteur" value="Marc Dupont, IDE" editable={false} />
+            <Btn
+              label={enregistrement ? 'Enregistrement…' : 'Enregistrer et horodater'}
+              disabled={enregistrement}
+              onPress={enregistrer}
+            />
           </Card>
+
+          {audit.length > 0 ? (
+            <Card>
+              <CardTitle>Journal de traçabilité</CardTitle>
+              {audit.map((a, i) => (
+                <View key={i} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 6 }}>
+                  <Text style={[type.caption, { color: colors.text2 }]}>{formatFr(a.horodatage)}</Text>
+                  <Text style={[type.caption, { color: colors.text3, fontWeight: '700' }]}>{a.action}</Text>
+                </View>
+              ))}
+            </Card>
+          ) : null}
         </ScrollView>
       </SafeAreaView>
     </Screen>
