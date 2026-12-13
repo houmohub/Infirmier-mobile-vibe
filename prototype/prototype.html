@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Infirmier Mobile — Prototype navigable</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/design-system.css">
+<style>
+  body { display: block; padding: 0; }
+  .proto-toolbar {
+    position: sticky; top: 0; z-index: 50;
+    background: #10161f; color: #e6edf5;
+    display: flex; align-items: center; gap: 8px;
+    padding: 12px 20px; overflow-x: auto;
+    font-family: 'Inter', 'Roboto', sans-serif;
+  }
+  .proto-toolbar .pt-label { font-size: 13px; font-weight: 800; margin-right: 8px; white-space: nowrap; }
+  .proto-toolbar button {
+    border: 1px solid #2a3648; background: #182230; color: #e6edf5;
+    border-radius: 999px; padding: 7px 14px; font-size: 12px; font-weight: 600;
+    cursor: pointer; white-space: nowrap; font-family: inherit;
+  }
+  .proto-toolbar button.on { background: #1567d2; border-color: #1567d2; }
+  .proto-stage { display: flex; justify-content: center; padding: 40px 24px 80px; }
+  .proto-note { max-width: 700px; margin: 0 auto 24px; color: #5b6b7f; font-size: 13px; line-height: 1.6; padding: 0 24px; font-family: 'Inter', sans-serif; }
+  .proto-note b { color: #1a2233; }
+</style>
+</head>
+<body>
+
+<div class="proto-toolbar">
+  <span class="pt-label">📱 Prototype — aller à :</span>
+  <button data-goto="login">1 · Connexion</button>
+  <button data-goto="dashboard">2 · Tableau de bord</button>
+  <button data-goto="patients">3 · Patients</button>
+  <button data-goto="patient">4 · Fiche patient</button>
+  <button data-goto="agenda">5 · Agenda</button>
+  <button data-goto="intervention">6 · Intervention</button>
+  <button data-goto="vitals">7 · Constantes</button>
+  <button data-goto="history">8 · Historique</button>
+  <button data-goto="dar">9 · Transmissions DAR</button>
+  <button data-goto="settings">10 · Paramètres</button>
+  <button id="toolbar-theme">🌙 Sombre</button>
+</div>
+
+<p class="proto-note"><b>Mode d'emploi :</b> le prototype est entièrement cliquable — navigation inférieure (Accueil · Patients · Agenda · Dossiers), cartes patients → fiche, visites → intervention, boutons rapides, feuille « Nouvelle visite », échelle EVA, mode sombre. Les états interactifs (chargement, hors ligne, vide, erreur, confirmation) sont répartis dans les écrans.</p>
+
+<div class="proto-stage">
+<div class="phone" id="phone">
+
+<!-- ============ ÉCRAN 1 · CONNEXION ============ -->
+<section class="screen active" id="screen-login">
+  <div class="scroll" style="padding: 0;">
+    <div style="background: var(--c-primary); padding: 64px 32px 48px; border-radius: 0 0 32px 32px; text-align: center;">
+      <div style="width:84px;height:84px;margin:0 auto 18px;background:#fff;border-radius:24px;display:flex;align-items:center;justify-content:center;font-size:40px;box-shadow:var(--sh-3);">✚</div>
+      <div style="color:#fff;font-size:26px;font-weight:800;">Infirmier Mobile</div>
+      <div style="color:rgba(255,255,255,.85);font-size:13px;font-weight:600;margin-top:6px;">Soins polyvalents à domicile</div>
+    </div>
+    <div style="padding: 28px 24px 40px;">
+      <div style="font-size:20px;font-weight:800;margin-bottom:20px;">Connexion</div>
+      <div class="field">
+        <label>Identifiant ou adresse e-mail</label>
+        <input class="input" type="email" placeholder="infirmier@exemple.fr" value="m.dupont@cab-infirmier.fr">
+      </div>
+      <div class="field">
+        <label>Mot de passe</label>
+        <input class="input" type="password" value="••••••••••">
+        <div class="hint">8 caractères minimum. Données de santé : accès chiffré.</div>
+      </div>
+      <div style="text-align:right;margin:-6px 0 18px;">
+        <a onclick="toast('Lien de réinitialisation envoyé par e-mail')" style="font-size:13px;font-weight:700;color:var(--c-primary);cursor:pointer;">Mot de passe oublié ?</a>
+      </div>
+      <button class="btn btn-primary" onclick="go('dashboard')">Se connecter</button>
+      <div class="sync-banner" style="margin-top:20px;background:var(--c-primary-soft);color:var(--c-primary);">
+        🔒 Connexion chiffrée · conformité confidentialité des données de santé
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ÉCRAN 2 · TABLEAU DE BORD ============ -->
+<section class="screen" id="screen-dashboard">
+  <div class="appbar">
+    <div class="avatar teal" style="border-radius:12px;width:42px;height:42px;">MD</div>
+    <div style="flex:1;">
+      <div style="font-size:16px;font-weight:800;">Bonjour, M. Dupont 👋</div>
+      <div class="subtitle">Mardi 14 octobre · 8 h 12</div>
+    </div>
+    <div class="icon-btn" onclick="toast('Aucune nouvelle notification')">🔔</div>
+    <div class="icon-btn" onclick="go('settings')">⚙️</div>
+  </div>
+  <div class="scroll">
+    <div class="sync-banner" onclick="toast('Synchronisation en cours… 2 éléments restants')">
+      ⟳ Hors ligne — 2 visites en attente de synchronisation
+    </div>
+    <div class="stat-grid">
+      <div class="stat hero">
+        <div class="st-label">Visites aujourd'hui</div>
+        <div class="st-value">9</div>
+        <div class="st-sub">3 réalisées · 6 à venir</div>
+      </div>
+      <div class="stat">
+        <div class="st-label">Patients actifs</div>
+        <div class="st-value">34</div>
+        <div class="st-sub">2 archivés</div>
+      </div>
+      <div class="stat">
+        <div class="st-label">Prochaines interventions</div>
+        <div class="st-value">6</div>
+        <div class="st-sub">prochaine à 9 h 00</div>
+      </div>
+      <div class="stat">
+        <div class="st-label">Visites non réalisées</div>
+        <div class="st-value" style="color:var(--c-danger);">1</div>
+        <div class="st-sub">hier · Mme Lambert</div>
+      </div>
+    </div>
+
+    <div class="section-gap"></div>
+    <div class="quick-actions">
+      <button class="qa" onclick="toast('Formulaire Nouveau patient')"><span class="qa-icon">👤</span>Nouveau patient</button>
+      <button class="qa teal" onclick="openSheet('sheet-visit')"><span class="qa-icon">📅</span>Nouvelle visite</button>
+    </div>
+
+    <div class="list-head">
+      <h3>Prochaines interventions</h3>
+      <a onclick="go('agenda')">Tout voir</a>
+    </div>
+    <div class="card" style="padding: 4px 16px;">
+      <div class="timeline-item">
+        <div class="tl-time">9h00</div><div class="tl-bar"></div>
+        <div class="tl-body">
+          <div class="tl-title">Mme Lambert, Janine</div>
+          <div class="tl-sub">Pansement simple · 12 rue des Lilas</div>
+        </div>
+        <div class="tl-side"><span class="chip chip-blue">Prévue</span></div>
+      </div>
+      <div class="timeline-item">
+        <div class="tl-time">10h30</div><div class="tl-bar"></div>
+        <div class="tl-body">
+          <div class="tl-title">M. Bernard, Henri</div>
+          <div class="tl-sub">Injection anticoagulant · Constantes</div>
+        </div>
+        <div class="tl-side"><span class="chip chip-blue">Prévue</span></div>
+      </div>
+      <div class="timeline-item">
+        <div class="tl-time">11h15</div><div class="tl-bar"></div>
+        <div class="tl-body">
+          <div class="tl-title">Mme Rossi, Lucia</div>
+          <div class="tl-sub">Prélèvement sanguin · à jeun</div>
+        </div>
+        <div class="tl-side"><span class="chip chip-blue">Prévue</span></div>
+      </div>
+    </div>
+
+    <div class="list-head">
+      <h3>Dernières interventions</h3>
+      <a onclick="go('history')">Historique</a>
+    </div>
+    <div class="card" style="padding: 4px 16px;">
+      <div class="timeline-item">
+        <div class="tl-time">7h45</div><div class="tl-bar done"></div>
+        <div class="tl-body">
+          <div class="tl-title">M. Nguyen, Paul</div>
+          <div class="tl-sub">Toilette assistée · Surveillance glycémique</div>
+        </div>
+        <div class="tl-side"><span class="chip chip-green"><span class="dot"></span>Terminée</span></div>
+      </div>
+      <div class="timeline-item">
+        <div class="tl-time">7h00</div><div class="tl-bar done"></div>
+        <div class="tl-body">
+          <div class="tl-title">Mme Fabre, Alice</div>
+          <div class="tl-sub">Pansement complexe · Escarre sacrée</div>
+        </div>
+        <div class="tl-side"><span class="chip chip-green"><span class="dot"></span>Terminée</span></div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <div class="nav-item active" onclick="go('dashboard')"><span class="ni-icon">🏠</span>Accueil</div>
+    <div class="nav-item" onclick="go('patients')"><span class="ni-icon">👥</span>Patients</div>
+    <div class="nav-item" onclick="go('agenda')"><span class="ni-icon">📅</span>Agenda</div>
+    <div class="nav-item" onclick="go('history')"><span class="ni-icon">📂</span>Dossiers</div>
+  </nav>
+</section>
+
+<!-- ============ ÉCRAN 3 · LISTE DES PATIENTS ============ -->
+<section class="screen" id="screen-patients">
+  <div class="appbar">
+    <div class="title">Patients</div>
+    <div class="icon-btn" onclick="toast('Formulaire Nouveau patient')">＋</div>
+  </div>
+  <div class="scroll">
+    <div class="search-bar">
+      <span style="color:var(--c-text-3);">🔍</span>
+      <input type="text" placeholder="Rechercher un patient (nom, téléphone…)">
+    </div>
+    <div class="filter-chips">
+      <span class="chip chip-blue">Tous · 36</span>
+      <span class="chip chip-gray off">Actifs · 34</span>
+      <span class="chip chip-gray off">Archivés · 2</span>
+    </div>
+
+    <div class="list-head"><h3>Récents</h3></div>
+
+    <div class="card tap" onclick="go('patient')">
+      <div class="patient-row">
+        <div class="avatar">LB</div>
+        <div class="pr-body">
+          <div class="pr-name">Lambert, Janine <span class="chip chip-green" style="height:20px;font-size:10px;padding:0 8px;">Active</span></div>
+          <div class="pr-meta">06 12 34 56 78 · 78 ans</div>
+        </div>
+        <div class="pr-side">
+          <div class="pr-phone">Dernière visite</div>
+          <div class="pr-last">Hier · Pansement</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card tap" onclick="go('patient')">
+      <div class="patient-row">
+        <div class="avatar teal">BH</div>
+        <div class="pr-body">
+          <div class="pr-name">Bernard, Henri <span class="chip chip-green" style="height:20px;font-size:10px;padding:0 8px;">Active</span></div>
+          <div class="pr-meta">06 98 76 54 32 · 82 ans</div>
+        </div>
+        <div class="pr-side">
+          <div class="pr-phone">Dernière visite</div>
+          <div class="pr-last">Aujourd'hui · 7h45</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card tap" onclick="go('patient')">
+      <div class="patient-row">
+        <div class="avatar">RL</div>
+        <div class="pr-body">
+          <div class="pr-name">Rossi, Lucia <span class="chip chip-green" style="height:20px;font-size:10px;padding:0 8px;">Active</span></div>
+          <div class="pr-meta">07 45 67 89 01 · 64 ans</div>
+        </div>
+        <div class="pr-side">
+          <div class="pr-phone">Dernière visite</div>
+          <div class="pr-last">Aujourd'hui · 7h00</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card tap" onclick="toast('Fiche patient — Mme Dupuis (archivée)')">
+      <div class="patient-row" style="opacity:.62;">
+        <div class="avatar">DP</div>
+        <div class="pr-body">
+          <div class="pr-name">Dupuis, Marcel <span class="chip chip-gray" style="height:20px;font-size:10px;padding:0 8px;">Archivé</span></div>
+          <div class="pr-meta">06 33 22 11 00 · 91 ans</div>
+        </div>
+        <div class="pr-side">
+          <div class="pr-phone">Dernière visite</div>
+          <div class="pr-last">12/06 · Fin de suivi</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="empty-state" id="patients-empty" style="display:none;">
+      <div class="es-icon">👥</div>
+      <div class="es-title">Aucun patient trouvé</div>
+      <div class="es-text">Aucun résultat pour cette recherche.<br>Vérifiez l'orthographe ou ajoutez un nouveau patient.</div>
+      <button class="btn btn-primary" style="width:auto;padding:0 24px;">＋ Ajouter un patient</button>
+    </div>
+  </div>
+
+  <button class="fab" onclick="toast('Formulaire Nouveau patient')">＋ Nouveau patient</button>
+
+  <nav class="bottom-nav">
+    <div class="nav-item" onclick="go('dashboard')"><span class="ni-icon">🏠</span>Accueil</div>
+    <div class="nav-item active" onclick="go('patients')"><span class="ni-icon">👥</span>Patients</div>
+    <div class="nav-item" onclick="go('agenda')"><span class="ni-icon">📅</span>Agenda</div>
+    <div class="nav-item" onclick="go('history')"><span class="ni-icon">📂</span>Dossiers</div>
+  </nav>
+</section>
+
+<!-- ============ ÉCRAN 4 · FICHE PATIENT ============ -->
+<section class="screen" id="screen-patient">
+  <div class="appbar">
+    <div class="back-btn" onclick="go('patients')">←</div>
+    <div class="title">Fiche patient</div>
+    <div class="icon-btn" onclick="toast('Mode édition activé')">✏️</div>
+  </div>
+  <div class="scroll">
+    <div class="card" style="display:flex;gap:14px;align-items:center;">
+      <div class="avatar" style="width:58px;height:58px;font-size:18px;">LB</div>
+      <div style="flex:1;">
+        <div style="font-size:18px;font-weight:800;">Lambert, Janine</div>
+        <div style="font-size:13px;color:var(--c-text-2);margin-top:2px;">Femme · 78 ans (12/03/1947)</div>
+        <div style="margin-top:8px;display:flex;gap:6px;">
+          <span class="chip chip-green"><span class="dot"></span>Active</span>
+          <span class="chip chip-red">Allergie pénicilline</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="quick-actions" style="margin-top:12px;">
+      <button class="qa" onclick="go('intervention')"><span class="qa-icon">🩺</span>Nouvelle visite</button>
+      <button class="qa teal" onclick="go('vitals')"><span class="qa-icon">💗</span>Constantes</button>
+    </div>
+
+    <div class="list-head"><h3>Coordonnées</h3></div>
+    <div class="card">
+      <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px;"><span>📞</span><div><div style="font-size:14px;font-weight:700;">06 12 34 56 78</div><div style="font-size:11px;color:var(--c-text-3);">Téléphone principal</div></div></div>
+      <div style="display:flex;gap:10px;align-items:center;"><span>📍</span><div><div style="font-size:14px;font-weight:700;">12 rue des Lilas, Appt. 3B</div><div style="font-size:11px;color:var(--c-text-3);">69003 Lyon · 2e étage sans ascenseur</div></div></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;gap:10px;align-items:center;"><span>🚨</span><div><div style="font-size:14px;font-weight:700;">Fille — Claire Lambert</div><div style="font-size:11px;color:var(--c-text-3);">Contact d'urgence · 06 55 44 33 22</div></div></div>
+    </div>
+
+    <div class="list-head"><h3>Données médicales</h3></div>
+    <div class="card">
+      <div class="card-title">Antécédents médicaux</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        <span class="chip chip-blue">Diabète type 2</span>
+        <span class="chip chip-blue">Hypertension artérielle</span>
+        <span class="chip chip-blue">Chirurgie hanche 2022</span>
+      </div>
+    </div>
+    <div class="card" style="border-left:4px solid var(--c-danger);">
+      <div class="card-title" style="color:var(--c-danger);">Allergies</div>
+      <div style="font-size:14px;font-weight:700;">Pénicilline — éruption cutanée</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Traitements documentés</div>
+      <div style="font-size:13px;line-height:1.9;color:var(--c-text);">
+        • Metformine 850 mg — matin et soir<br>
+        • Ramipril 5 mg — le matin<br>
+        • Enoxaparine 40 mg — injection SC, 1×/jour<br>
+        <span style="color:var(--c-text-3);font-size:12px;">Déclarés par la patiente · à vérifier avec l'ordonnance</span>
+      </div>
+    </div>
+
+    <div class="list-head"><h3>Notes cliniques</h3></div>
+    <div class="card">
+      <div style="font-size:13px;line-height:1.6;color:var(--c-text);">Marche avec canne. Aide de la fille pour les courses. Vigilance sur l'hydratation en été (diabète).</div>
+      <div style="font-size:11px;color:var(--c-text-3);margin-top:8px;">Modifié le 10/10 · par M. Dupont · traçabilité conservée</div>
+    </div>
+
+    <div class="list-head"><h3>Historique des visites</h3><a onclick="go('history')">Tout voir</a></div>
+    <div class="card" style="padding:4px 16px;">
+      <div class="timeline-item">
+        <div class="tl-time">13/10</div><div class="tl-bar done"></div>
+        <div class="tl-body"><div class="tl-title">Pansement simple</div><div class="tl-sub">Cicatrisation normale · constants OK</div></div>
+        <div class="tl-side"><span class="chip chip-green"><span class="dot"></span>Terminée</span></div>
+      </div>
+      <div class="timeline-item">
+        <div class="tl-time">11/10</div><div class="tl-bar missed"></div>
+        <div class="tl-body"><div class="tl-title">Injection anticoagulant</div><div class="tl-sub">Patiente absente — reprogrammée</div></div>
+        <div class="tl-side"><span class="chip chip-red"><span class="dot"></span>Non réalisée</span></div>
+      </div>
+      <div class="timeline-item">
+        <div class="tl-time">09/10</div><div class="tl-bar done"></div>
+        <div class="tl-body"><div class="tl-title">Constantes + glycémie</div><div class="tl-sub">Glycémie 1,32 g/L · à surveiller</div></div>
+        <div class="tl-side"><span class="chip chip-green"><span class="dot"></span>Terminée</span></div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <div class="nav-item" onclick="go('dashboard')"><span class="ni-icon">🏠</span>Accueil</div>
+    <div class="nav-item active" onclick="go('patients')"><span class="ni-icon">👥</span>Patients</div>
+    <div class="nav-item" onclick="go('agenda')"><span class="ni-icon">📅</span>Agenda</div>
+    <div class="nav-item" onclick="go('history')"><span class="ni-icon">📂</span>Dossiers</div>
+  </nav>
+</section>
+
+<!-- ============ ÉCRAN 5 · AGENDA ============ -->
+<section class="screen" id="screen-agenda">
+  <div class="appbar">
+    <div class="title">Agenda</div>
+    <div class="subtitle" style="text-align:right;">Sem. 42<br><b style="color:var(--c-text);">Mardi 14 oct.</b></div>
+  </div>
+  <div class="scroll">
+    <div class="segmented">
+      <button class="on" id="seg-jour" onclick="segAgenda('jour')">Journalier</button>
+      <button id="seg-semaine" onclick="segAgenda('semaine')">Hebdomadaire</button>
+    </div>
+
+    <div id="agenda-day">
+      <div style="display:flex;gap:8px;margin:14px 0 16px;">
+        <div style="flex:1;text-align:center;padding:10px 4px;border-radius:12px;border:1.5px solid var(--c-border);background:var(--c-surface);">
+          <div style="font-size:11px;color:var(--c-text-3);font-weight:700;">LUN</div>
+          <div style="font-size:16px;font-weight:800;margin-top:2px;">13</div>
+          <div style="width:5px;height:5px;border-radius:50%;background:var(--c-accent);margin:4px auto 0;"></div>
+        </div>
+        <div style="flex:1;text-align:center;padding:10px 4px;border-radius:12px;background:var(--c-primary);color:#fff;box-shadow:var(--sh-2);">
+          <div style="font-size:11px;font-weight:700;opacity:.85;">MAR</div>
+          <div style="font-size:16px;font-weight:800;margin-top:2px;">14</div>
+          <div style="width:5px;height:5px;border-radius:50%;background:#fff;margin:4px auto 0;"></div>
+        </div>
+        <div style="flex:1;text-align:center;padding:10px 4px;border-radius:12px;border:1.5px solid var(--c-border);background:var(--c-surface);">
+          <div style="font-size:11px;color:var(--c-text-3);font-weight:700;">MER</div>
+          <div style="font-size:16px;font-weight:800;margin-top:2px;">15</div>
+          <div style="width:5px;height:5px;border-radius:50%;background:var(--c-accent);margin:4px auto 0;"></div>
+        </div>
+        <div style="flex:1;text-align:center;padding:10px 4px;border-radius:12px;border:1.5px solid var(--c-border);background:var(--c-surface);">
+          <div style="font-size:11px;color:var(--c-text-3);font-weight:700;">JEU</div>
+          <div style="font-size:16px;font-weight:800;margin-top:2px;">16</div>
+          <div style="width:5px;height:5px;border-radius:50%;background:var(--c-accent);margin:4px auto 0;"></div>
+        </div>
+        <div style="flex:1;text-align:center;padding:10px 4px;border-radius:12px;border:1.5px solid var(--c-border);background:var(--c-surface);">
+          <div style="font-size:11px;color:var(--c-text-3);font-weight:700;">VEN</div>
+          <div style="font-size:16px;font-weight:800;margin-top:2px;">17</div>
+        </div>
+      </div>
+
+      <div class="list-head"><h3>Visites du jour · 9</h3></div>
+      <div class="card" style="padding:4px 16px;">
+        <div class="timeline-item">
+          <div class="tl-time">7h00</div><div class="tl-bar done"></div>
+          <div class="tl-body"><div class="tl-title">Fabre, Alice</div><div class="tl-sub">Pansement complexe · escarre</div></div>
+          <div class="tl-side"><span class="chip chip-green"><span class="dot"></span>Terminée</span></div>
+        </div>
+        <div class="timeline-item">
+          <div class="tl-time">7h45</div><div class="tl-bar done"></div>
+          <div class="tl-body"><div class="tl-title">Nguyen, Paul</div><div class="tl-sub">Toilette · glycémie capillaire</div></div>
+          <div class="tl-side"><span class="chip chip-green"><span class="dot"></span>Terminée</span></div>
+        </div>
+        <div class="timeline-item" onclick="go('intervention')" style="cursor:pointer;">
+          <div class="tl-time">9h00</div><div class="tl-bar progress"></div>
+          <div class="tl-body"><div class="tl-title">Lambert, Janine</div><div class="tl-sub">Pansement simple · 12 rue des Lilas</div></div>
+          <div class="tl-side"><span class="chip chip-teal">En cours</span></div>
+        </div>
+        <div class="timeline-item">
+          <div class="tl-time">10h30</div><div class="tl-bar"></div>
+          <div class="tl-body"><div class="tl-title">Bernard, Henri</div><div class="tl-sub">Injection anticoagulant · constantes</div></div>
+          <div class="tl-side"><span class="chip chip-blue">Prévue</span></div>
+        </div>
+        <div class="timeline-item">
+          <div class="tl-time">11h15</div><div class="tl-bar"></div>
+          <div class="tl-body"><div class="tl-title">Rossi, Lucia</div><div class="tl-sub">Prélèvement sanguin · à jeun</div></div>
+          <div class="tl-side"><span class="chip chip-blue">Prévue</span></div>
+        </div>
+        <div class="timeline-item">
+          <div class="tl-time">18h00</div><div class="tl-bar missed"></div>
+          <div class="tl-body"><div class="tl-title">Moreau, Georges</div><div class="tl-sub">Pilulier — à reprogrammer</div></div>
+          <div class="tl-side"><span class="chip chip-red"><span class="dot"></span>Annulée</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="agenda-week" style="display:none;">
+      <div class="card" style="margin-top:14px;padding:0;overflow:hidden;">
+        <div style="display:grid;grid-template-columns:44px repeat(5,1fr);font-size:10px;font-weight:700;color:var(--c-text-3);border-bottom:1px solid var(--c-border);">
+          <div style="padding:8px 2px;text-align:center;"></div>
+          <div style="padding:8px 2px;text-align:center;">Lun 13</div>
+          <div style="padding:8px 2px;text-align:center;background:var(--c-primary-soft);color:var(--c-primary);">Mar 14</div>
+          <div style="padding:8px 2px;text-align:center;">Mer 15</div>
+          <div style="padding:8px 2px;text-align:center;">Jeu 16</div>
+          <div style="padding:8px 2px;text-align:center;">Ven 17</div>
+        </div>
+        <div style="font-size:11px;">
+          <div style="display:grid;grid-template-columns:44px repeat(5,1fr);border-bottom:1px solid var(--c-border);">
+            <div style="padding:10px 2px;text-align:center;font-weight:800;color:var(--c-primary);">7h</div>
+            <div style="padding:4px;margin:4px;border-radius:6px;background:var(--c-success-soft);color:var(--c-success);font-weight:700;">2 ✓</div>
+            <div style="padding:4px;margin:4px;border-radius:6px;background:var(--c-success-soft);color:var(--c-success);font-weight:700;">2 ✓</div>
+            <div style="padding:4px;margin:4px;border-radius:6px;background:var(--c-primary-soft);color:var(--c-primary);font-weight:700;">2</div>
+            <div style="padding:4px;margin:4px;border-radius:6px;background:var(--c-primary-soft);color:var(--c-primary);font-weight:700;">1</div>
+            <div style="padding:4px;margin:4px;border-radius:6px;background:var(--c-primary-soft);color:var(--c-primary);font-weight:700;">2</div>
+          </div>
+          <div style="display:grid;grid-template-columns:44px repeat(5,1fr);border-bottom:1px solid var(--c-border);">
+            <div style="padding:10px 2px;text-align:center;font-weight:800;color:var(--c-primary);">12h</div>
+            <div style="padding:4px;margin:4px;border-radius:6px;background:var(--c-primary-soft);color:var(--c-primary);font-weight:700;">1</div>
+            <div style="padding:4px;margin:4px;border-radius:6px;background:var(--c-primary-soft);color:var(--c-primary);font-weight:700;">3</div>
+            <div></div>
+            <div style="padding:4px;margin:4px;border-radius:6px;background:var(--c-primary-soft);color:var(--c-primary);font-weight:700;">1</div>
+            <div></div>
+          </div>
+          <div style="display:grid;grid-template-columns:44px repeat(5,1fr);">
+            <div style="padding:10px 2px;text-align:center;font-weight:800;color:var(--c-primary);">18h</div>
+            <div style="padding:4px;margin:4px;border-radius:6px;background:var(--c-danger-soft);color:var(--c-danger);font-weight:700;">1 ✕</div>
+            <div style="padding:4px;margin:4px;border-radius:6px;background:var(--c-danger-soft);color:var(--c-danger);font-weight:700;">1 ✕</div>
+            <div style="padding:4px;margin:4px;border-radius:6px;background:var(--c-primary-soft);color:var(--c-primary);font-weight:700;">2</div>
+            <div></div>
+            <div style="padding:4px;margin:4px;border-radius:6px;background:var(--c-primary-soft);color:var(--c-primary);font-weight:700;">1</div>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:12px;">
+        <div class="chart-legend" style="margin-top:0;">
+          <span><i style="background:var(--c-success);"></i>Terminées</span>
+          <span><i style="background:var(--c-primary);"></i>Prévue / en cours</span>
+          <span><i style="background:var(--c-danger);"></i>Non réalisées</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button class="fab" onclick="openSheet('sheet-visit')">＋ Nouvelle visite</button>
+
+  <nav class="bottom-nav">
+    <div class="nav-item" onclick="go('dashboard')"><span class="ni-icon">🏠</span>Accueil</div>
+    <div class="nav-item" onclick="go('patients')"><span class="ni-icon">👥</span>Patients</div>
+    <div class="nav-item active" onclick="go('agenda')"><span class="ni-icon">📅</span>Agenda</div>
+    <div class="nav-item" onclick="go('history')"><span class="ni-icon">📂</span>Dossiers</div>
+  </nav>
+</section>
+
+<!-- ============ ÉCRAN 6 · INTERVENTION INFIRMIÈRE ============ -->
+<section class="screen" id="screen-intervention">
+  <div class="appbar">
+    <div class="back-btn" onclick="go('agenda')">←</div>
+    <div style="flex:1;">
+      <div class="title" style="font-size:16px;">Intervention</div>
+      <div class="subtitle">Mardi 14 octobre · 9h00</div>
+    </div>
+    <span class="chip chip-teal">En cours</span>
+  </div>
+  <div class="scroll">
+    <div class="card" style="display:flex;gap:12px;align-items:center;">
+      <div class="avatar">LB</div>
+      <div style="flex:1;">
+        <div style="font-size:15px;font-weight:800;">Lambert, Janine</div>
+        <div style="font-size:12px;color:var(--c-text-2);">78 ans · 12 rue des Lilas, Lyon 3e</div>
+      </div>
+      <div class="icon-btn" onclick="go('patient')">›</div>
+    </div>
+
+    <div class="card" style="margin-top:12px;">
+      <div class="card-title">Motif & type de soin</div>
+      <div class="field" style="margin-bottom:12px;">
+        <label>Motif de consultation</label>
+        <select><option>Pansement programmé</option><option>Injection</option><option>Surveillance à domicile</option><option>Prélèvement</option></select>
+      </div>
+      <div class="field" style="margin-bottom:0;">
+        <label>Type de soin</label>
+        <div class="filter-chips" style="margin-top:0;">
+          <span class="chip chip-blue">Pansement simple</span>
+          <span class="chip chip-gray off">Injection SC</span>
+          <span class="chip chip-gray off">Constantes</span>
+          <span class="chip chip-gray off">Hygiène</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:12px;">
+      <div class="card-title">Évaluation clinique</div>
+      <div class="field" style="margin-bottom:12px;">
+        <label>Observation de la plaie</label>
+        <textarea>Bord réguliers, pas de signe infectieux. Exsudat modéré, propre.</textarea>
+      </div>
+      <div class="field" style="margin-bottom:0;">
+        <label>État général</label>
+        <div class="filter-chips" style="margin-top:0;">
+          <span class="chip chip-green">Bon</span>
+          <span class="chip chip-gray off">Fatigué</span>
+          <span class="chip chip-gray off">Altéré</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:12px;">
+      <div class="card-title">Actes réalisés</div>
+      <div style="font-size:14px;line-height:2.1;">
+        <label style="display:flex;align-items:center;gap:10px;"><input type="checkbox" checked style="width:20px;height:20px;accent-color:var(--c-primary);"> Nettoyage plaie sérum physiologique</label>
+        <label style="display:flex;align-items:center;gap:10px;"><input type="checkbox" checked style="width:20px;height:20px;accent-color:var(--c-primary);"> Renouvellement pansement</label>
+        <label style="display:flex;align-items:center;gap:10px;"><input type="checkbox" style="width:20px;height:20px;accent-color:var(--c-primary);"> Prise de constantes</label>
+      </div>
+    </div>
+
+    <div class="field" style="margin-top:12px;">
+      <label>Matériel utilisé</label>
+      <input class="input" value="Compresses stériles, sérum phy 0,9%, film transparent 10×12">
+    </div>
+
+    <div class="field">
+      <label>Observations</label>
+      <textarea>Patiente cooperative, douleur 2/10 au retrait de l'ancien pansement.</textarea>
+    </div>
+
+    <div class="field">
+      <label>Résultats</label>
+      <textarea>Cicatrisation en phase de bourgeonnement, évolution favorable.</textarea>
+    </div>
+
+    <div class="field">
+      <label>Conduite à tenir</label>
+      <textarea>Poursuivre pansement tous les 2 jours. Prochaine visite jeudi 16/10 à 9h00. Signaler à l'infirmière si rougeur ou écoulement.</textarea>
+    </div>
+
+    <div class="sync-banner">
+      ⟳ Sauvegarde hors ligne locale — synchronisation dès le retour du réseau
+    </div>
+    <div class="section-gap"></div>
+    <button class="btn btn-primary" onclick="go('vitals')">💗 Enregistrer les constantes</button>
+    <div style="height:12px;"></div>
+    <button class="btn btn-accent" onclick="confirmFinish()">✓ Terminer l'intervention</button>
+    <div style="height:12px;"></div>
+    <button class="btn btn-ghost" onclick="toast('Intervention enregistrée en brouillon')">Enregistrer en brouillon</button>
+  </div>
+</section>
+
+<!-- ============ ÉCRAN 7 · CONSTANTES VITALES ============ -->
+<section class="screen" id="screen-vitals">
+  <div class="appbar">
+    <div class="back-btn" onclick="go('intervention')">←</div>
+    <div style="flex:1;">
+      <div class="title" style="font-size:16px;">Constantes vitales</div>
+      <div class="subtitle">Lambert, Janine · 14/10 9h12</div>
+    </div>
+    <div class="icon-btn" onclick="go('history')">📈</div>
+  </div>
+  <div class="scroll">
+    <div class="vital-grid">
+      <div class="vital-field">
+        <label>TA systolique</label>
+        <div class="vinput"><input inputmode="numeric" value="142"><span class="unit">mmHg</span></div>
+        <div class="vital-flag">⚠ Au-dessus du seuil (140)</div>
+      </div>
+      <div class="vital-field">
+        <label>TA diastolique</label>
+        <div class="vinput"><input inputmode="numeric" value="86"><span class="unit">mmHg</span></div>
+      </div>
+      <div class="vital-field">
+        <label>Fréquence cardiaque</label>
+        <div class="vinput"><input inputmode="numeric" value="78"><span class="unit">bpm</span></div>
+      </div>
+      <div class="vital-field">
+        <label>Fréquence respiratoire</label>
+        <div class="vinput"><input inputmode="numeric" value="16"><span class="unit">/min</span></div>
+      </div>
+      <div class="vital-field">
+        <label>Température</label>
+        <div class="vinput"><input inputmode="decimal" value="36.8"><span class="unit">°C</span></div>
+      </div>
+      <div class="vital-field">
+        <label>Saturation SpO₂</label>
+        <div class="vinput"><input inputmode="numeric" value="97"><span class="unit">%</span></div>
+      </div>
+      <div class="vital-field">
+        <label>Glycémie capillaire</label>
+        <div class="vinput"><input inputmode="decimal" value="1.32"><span class="unit">g/L</span></div>
+        <div class="vital-flag">⚠ Au-dessus du seuil (1,26)</div>
+      </div>
+      <div class="vital-field">
+        <label>Poids</label>
+        <div class="vinput"><input inputmode="decimal" value="64.5"><span class="unit">kg</span></div>
+      </div>
+      <div class="vital-field wide">
+        <label>Taille</label>
+        <div class="vinput"><input inputmode="numeric" value="158"><span class="unit">cm</span></div>
+      </div>
+      <div class="vital-field wide">
+        <label>Échelle de douleur EVA / EN (0 → 10)</label>
+        <div class="eva-scale" id="eva">
+          <button>0</button><button>1</button><button class="sel">2</button><button>3</button><button>4</button>
+          <button>5</button><button>6</button><button>7</button><button>8</button><button>9</button><button>10</button>
+        </div>
+        <div class="hint" style="margin-top:8px;">Douleur faible · recueil verbal (EN) chez la patiente</div>
+      </div>
+      <div class="vital-field wide">
+        <label>Commentaires</label>
+        <div class="vinput"><input value="TA à recontrôler lors de la prochaine visite (jeudi)"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:12px;background:var(--c-primary-soft);border-color:transparent;">
+      <div style="font-size:13px;line-height:1.6;color:var(--c-text);">
+        <b>🔍 Aide à la vigilance</b> — TA 142/86 et glycémie 1,32 g/L dépassent les seuils définis. Ces alertes sont des <b>aides à la vigilance</b> et ne remplacent pas votre jugement clinique.
+      </div>
+    </div>
+
+    <div class="section-gap"></div>
+    <div class="sync-banner">
+      🕒 Mesure horodatée : 14/10/2025 · 9 h 12 — saisie hors ligne, à synchroniser
+    </div>
+    <button class="btn btn-primary" onclick="toast('Constantes enregistrées ✓')">Enregistrer les constantes</button>
+    <div style="height:12px;"></div>
+    <button class="btn btn-ghost" onclick="go('history')">Voir l'évolution dans l'historique</button>
+  </div>
+</section>
+
+<!-- ============ ÉCRAN 8 · HISTORIQUE CLINIQUE ============ -->
+<section class="screen" id="screen-history">
+  <div class="appbar">
+    <div class="title">Historique clinique</div>
+    <div class="subtitle" style="text-align:right;">Lambert, Janine<br><b style="color:var(--c-text);">Dossier complet</b></div>
+    <div class="icon-btn" onclick="go('dar')" title="Transmissions DAR">💬</div>
+  </div>
+  <div class="scroll">
+    <div class="segmented">
+      <button class="on" id="hseg-const" onclick="segHistory('const')">Constantes</button>
+      <button id="hseg-interv" onclick="segHistory('interv')">Interventions</button>
+    </div>
+
+    <div id="hist-const">
+      <div class="card chart-card" style="margin-top:14px;">
+        <div class="card-title">Pression artérielle & FC — 30 derniers jours</div>
+        <svg viewBox="0 0 320 140" width="100%" height="140" role="img" aria-label="Graphique d'évolution TA et FC">
+          <g stroke="var(--c-border)" stroke-width="1">
+            <line x1="0" y1="20" x2="320" y2="20"/><line x1="0" y1="50" x2="320" y2="50"/>
+            <line x1="0" y1="80" x2="320" y2="80"/><line x1="0" y1="110" x2="320" y2="110"/>
+          </g>
+          <polyline fill="none" stroke="var(--c-primary)" stroke-width="2.5" stroke-linejoin="round"
+            points="0,38 53,42 106,36 159,45 212,41 265,50 320,42"/>
+          <polyline fill="none" stroke="var(--c-accent)" stroke-width="2.5" stroke-dasharray="5 4" stroke-linejoin="round"
+            points="0,88 53,84 106,90 159,86 212,92 265,88 320,90"/>
+          <g fill="var(--c-primary)"><circle cx="320" cy="42" r="4"/></g>
+          <text x="2" y="14" font-size="9" fill="var(--c-text-3)" font-family="Inter">mmHg systolique</text>
+          <text x="240" y="14" font-size="9" font-weight="700" fill="var(--c-primary)" font-family="Inter">142 ▲</text>
+        </svg>
+        <div class="chart-legend">
+          <span><i style="background:var(--c-primary);"></i>TA systolique</span>
+          <span><i style="background:var(--c-accent);"></i>Fréquence cardiaque</span>
+        </div>
+      </div>
+
+      <div class="card chart-card">
+        <div class="card-title">Glycémie — 30 derniers jours</div>
+        <svg viewBox="0 0 320 120" width="100%" height="120" role="img" aria-label="Graphique glycémie">
+          <rect x="0" y="30" width="320" height="55" fill="var(--c-success-soft)" opacity=".6"/>
+          <line x1="0" y1="30" x2="320" y2="30" stroke="var(--c-success)" stroke-dasharray="4 3" stroke-width="1.5"/>
+          <line x1="0" y1="85" x2="320" y2="85" stroke="var(--c-warning)" stroke-dasharray="4 3" stroke-width="1.5"/>
+          <polyline fill="none" stroke="var(--c-danger)" stroke-width="2.5" stroke-linejoin="round"
+            points="0,55 45,50 90,58 135,44 180,48 225,35 270,40 320,26"/>
+          <circle cx="320" cy="26" r="4.5" fill="var(--c-danger)"/>
+          <text x="2" y="22" font-size="9" fill="var(--c-text-3)" font-family="Inter">g/L · zone cible 0,70–1,26</text>
+        </svg>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Dernières mesures</div>
+        <div style="font-size:13px;">
+          <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--c-border);"><span style="font-weight:700;">14/10 · 9h12</span><span style="color:var(--c-text-2);">TA 142/86 · FC 78 · SpO₂ 97 %</span></div>
+          <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--c-border);"><span style="font-weight:700;">12/10 · 8h05</span><span style="color:var(--c-text-2);">TA 136/82 · FC 74 · SpO₂ 98 %</span></div>
+          <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--c-border);"><span style="font-weight:700;">09/10 · 8h30</span><span style="color:var(--c-text-2);">TA 139/84 · Gly 1,32 g/L</span></div>
+          <div style="display:flex;justify-content:space-between;padding:9px 0;"><span style="font-weight:700;">05/10 · 8h15</span><span style="color:var(--c-text-2);">TA 134/80 · Gly 1,18 g/L</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="hist-interv" style="display:none;">
+      <div class="filter-chips" style="margin-top:14px;">
+        <span class="chip chip-blue">Tous types</span>
+        <span class="chip chip-gray off">Pansements</span>
+        <span class="chip chip-gray off">Injections</span>
+        <span class="chip chip-gray off">Constantes</span>
+        <span class="chip chip-gray off">Prélèvements</span>
+      </div>
+      <div class="filter-chips" style="margin-top:8px;">
+        <span class="chip chip-blue">30 derniers jours</span>
+        <span class="chip chip-gray off">3 mois</span>
+        <span class="chip chip-gray off">Personnalisé…</span>
+      </div>
+      <div class="card" style="margin-top:14px;padding:4px 16px;">
+        <div class="timeline-item">
+          <div class="tl-time">14/10</div><div class="tl-bar done"></div>
+          <div class="tl-body"><div class="tl-title">Pansement simple</div><div class="tl-sub">9h00–9h22 · douleur 2/10 · saignements nuls</div></div>
+          <div class="tl-side"><span class="chip chip-green"><span class="dot"></span>OK</span></div>
+        </div>
+        <div class="timeline-item">
+          <div class="tl-time">13/10</div><div class="tl-bar done"></div>
+          <div class="tl-body"><div class="tl-title">Pansement simple</div><div class="tl-sub">9h00–9h18 · cicatrisation normale</div></div>
+          <div class="tl-side"><span class="chip chip-green"><span class="dot"></span>OK</span></div>
+        </div>
+        <div class="timeline-item">
+          <div class="tl-time">11/10</div><div class="tl-bar missed"></div>
+          <div class="tl-body"><div class="tl-title">Injection anticoagulant</div><div class="tl-sub">Patiente absente — visite reprogrammée</div></div>
+          <div class="tl-side"><span class="chip chip-red"><span class="dot"></span>Non réalisée</span></div>
+        </div>
+        <div class="timeline-item">
+          <div class="tl-time">09/10</div><div class="tl-bar done"></div>
+          <div class="tl-body"><div class="tl-title">Constantes + glycémie</div><div class="tl-sub">8h30–8h42 · glycémie 1,32 g/L</div></div>
+          <div class="tl-side"><span class="chip chip-green"><span class="dot"></span>OK</span></div>
+        </div>
+      </div>
+      <div class="empty-state">
+        <div class="es-icon">📄</div>
+        <div class="es-title">Export du dossier</div>
+        <div class="es-text">Générez un PDF de l'historique pour le médecin prescripteur ou le dossier de soins.</div>
+        <button class="btn btn-outline" style="width:auto;padding:0 24px;" onclick="toast('Export PDF généré')">Exporter en PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <div class="nav-item" onclick="go('dashboard')"><span class="ni-icon">🏠</span>Accueil</div>
+    <div class="nav-item" onclick="go('patients')"><span class="ni-icon">👥</span>Patients</div>
+    <div class="nav-item" onclick="go('agenda')"><span class="ni-icon">📅</span>Agenda</div>
+    <div class="nav-item active" onclick="go('history')"><span class="ni-icon">📂</span>Dossiers</div>
+  </nav>
+</section>
+
+<!-- ============ ÉCRAN 9 · TRANSMISSIONS DAR ============ -->
+<section class="screen" id="screen-dar">
+  <div class="appbar">
+    <div class="back-btn" onclick="go('history')">←</div>
+    <div style="flex:1;">
+      <div class="title" style="font-size:16px;">Transmissions DAR</div>
+      <div class="subtitle">Lambert, Janine</div>
+    </div>
+    <div class="icon-btn" onclick="openSheet('sheet-dar')">＋</div>
+  </div>
+  <div class="scroll">
+    <div class="sync-banner">
+      🔐 Traçabilité active — toute modification est horodatée et conservée
+    </div>
+
+    <div class="card dar-block">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <span style="font-size:13px;font-weight:800;color:var(--c-text-2);">14/10/2025 · 9h25</span>
+        <span class="chip chip-green"><span class="dot"></span>Validée</span>
+      </div>
+      <div style="margin-bottom:12px;">
+        <div style="display:flex;align-items:center;margin-bottom:4px;"><span class="dar-tag D">D</span><b style="font-size:13px;">Données</b></div>
+        <div style="font-size:13px;color:var(--c-text);padding-left:36px;">Plaie sacrée stade 2, exsudat modéré, douleur 2/10. TA 142/86, glycémie 1,32 g/L.</div>
+      </div>
+      <div style="margin-bottom:12px;">
+        <div style="display:flex;align-items:center;margin-bottom:4px;"><span class="dar-tag A">A</span><b style="font-size:13px;">Actions</b></div>
+        <div style="font-size:13px;color:var(--c-text);padding-left:36px;">Nettoyage sérum phy, pansement hydrocellulaire. Éducation : rotation des points d'appui.</div>
+      </div>
+      <div>
+        <div style="display:flex;align-items:center;margin-bottom:4px;"><span class="dar-tag R">R</span><b style="font-size:13px;">Résultats</b></div>
+        <div style="font-size:13px;color:var(--c-text);padding-left:36px;">Douleur diminuée à 1/10 en fin de soin. À réévaluer jeudi 16/10.</div>
+      </div>
+      <div style="font-size:11px;color:var(--c-text-3);margin-top:12px;border-top:1px solid var(--c-border);padding-top:8px;">
+        Auteur : M. Dupont, IDE · validée le 14/10 à 9h30
+      </div>
+    </div>
+
+    <div class="card dar-block">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <span style="font-size:13px;font-weight:800;color:var(--c-text-2);">12/10/2025 · 8h20</span>
+        <span class="chip chip-amber"><span class="dot"></span>Modifiée</span>
+      </div>
+      <div style="margin-bottom:12px;">
+        <div style="display:flex;align-items:center;margin-bottom:4px;"><span class="dar-tag D">D</span><b style="font-size:13px;">Données</b></div>
+        <div style="font-size:13px;color:var(--c-text);padding-left:36px;">Patiente signale une gêne à la marche depuis 2 jours.</div>
+      </div>
+      <div style="margin-bottom:12px;">
+        <div style="display:flex;align-items:center;margin-bottom:4px;"><span class="dar-tag A">A</span><b style="font-size:13px;">Actions</b></div>
+        <div style="font-size:13px;color:var(--c-text);padding-left:36px;">Surveillance, pas de soin spécifique. Information transmise à la fille.</div>
+      </div>
+      <div>
+        <div style="display:flex;align-items:center;margin-bottom:4px;"><span class="dar-tag R">R</span><b style="font-size:13px;">Résultats</b></div>
+        <div style="font-size:13px;color:var(--c-text);padding-left:36px;">Gêne persistante légère — à réévaluer à la prochaine visite.</div>
+      </div>
+      <div style="font-size:11px;color:var(--c-text-3);margin-top:12px;border-top:1px solid var(--c-border);padding-top:8px;">
+        Auteur : M. Dupont, IDE · <b style="color:var(--c-warning);">modifiée le 13/10 à 8h05</b> — version initiale conservée
+      </div>
+    </div>
+
+    <div class="card" style="text-align:center;background:var(--c-primary-soft);border-color:transparent;">
+      <div style="font-size:12px;color:var(--c-text);line-height:1.6;">
+        Méthode <b>DAR</b> (Données · Actions · Résultats) : chaque transmission est datée, attribuée, validée, et modifiable avec traçabilité complète.
+      </div>
+    </div>
+  </div>
+
+  <button class="fab" onclick="openSheet('sheet-dar')">＋ Transmission</button>
+
+  <nav class="bottom-nav">
+    <div class="nav-item" onclick="go('dashboard')"><span class="ni-icon">🏠</span>Accueil</div>
+    <div class="nav-item" onclick="go('patients')"><span class="ni-icon">👥</span>Patients</div>
+    <div class="nav-item" onclick="go('agenda')"><span class="ni-icon">📅</span>Agenda</div>
+    <div class="nav-item active" onclick="go('history')"><span class="ni-icon">📂</span>Dossiers</div>
+  </nav>
+</section>
+
+<!-- ============ ÉCRAN 10 · PARAMÈTRES ============ -->
+<section class="screen" id="screen-settings">
+  <div class="appbar">
+    <div class="back-btn" onclick="go('dashboard')">←</div>
+    <div class="title">Paramètres</div>
+  </div>
+  <div class="scroll">
+    <div class="card" style="display:flex;gap:14px;align-items:center;">
+      <div class="avatar teal" style="width:54px;height:54px;font-size:17px;">MD</div>
+      <div style="flex:1;">
+        <div style="font-size:16px;font-weight:800;">Marc Dupont</div>
+        <div style="font-size:12px;color:var(--c-text-2);">Infirmier DE · n° ADELI 69 12 3456 7</div>
+        <div style="font-size:12px;color:var(--c-text-2);">m.dupont@cab-infirmier.fr</div>
+      </div>
+      <div class="icon-btn" onclick="toast('Édition du profil')">✏️</div>
+    </div>
+
+    <div class="settings-group card" style="padding:0;">
+      <div class="settings-item" onclick="toast('Sécurité : biométrie activée')">
+        <div class="si-icon">🔒</div>
+        <div class="si-body"><div class="si-title">Sécurité</div><div class="si-sub">Verrou biométrique, déconnexion auto 5 min</div></div>
+        <div class="switch on"></div>
+      </div>
+      <div class="settings-item">
+        <div class="si-icon">🎨</div>
+        <div class="si-body"><div class="si-title">Mode sombre</div><div class="si-sub">Affichage confort en faible luminosité</div></div>
+        <div class="switch" id="sw-dark" onclick="toggleTheme()"></div>
+      </div>
+      <div class="settings-item" onclick="toast('Taille du texte : confortable')">
+        <div class="si-icon">🔠</div>
+        <div class="si-body"><div class="si-title">Taille du texte</div><div class="si-sub">Accessibilité · lisibilité terrain</div></div>
+        <div class="si-value">Confortable</div><div class="chev">›</div>
+      </div>
+    </div>
+
+    <div class="settings-group card" style="padding:0;">
+      <div class="settings-item">
+        <div class="si-icon">🔔</div>
+        <div class="si-body"><div class="si-title">Notifications</div><div class="si-sub">Rappels de visites 15 min avant</div></div>
+        <div class="switch on"></div>
+      </div>
+      <div class="settings-item">
+        <div class="si-icon">⟳</div>
+        <div class="si-body"><div class="si-title">Synchronisation</div><div class="si-sub">Supabase · dès retour du réseau</div></div>
+        <div class="switch on"></div>
+      </div>
+      <div class="settings-item" onclick="toast('SQLite chiffré — 2 éléments en attente')">
+        <div class="si-icon">🗂️</div>
+        <div class="si-body"><div class="si-title">Stockage hors ligne</div><div class="si-sub">SQLite chiffré · dernière synchro 8h02</div></div>
+        <div class="chev">›</div>
+      </div>
+    </div>
+
+    <div class="settings-group card" style="padding:0;">
+      <div class="settings-item" onclick="toast('Export chiffré des données')">
+        <div class="si-icon">📤</div>
+        <div class="si-body"><div class="si-title">Gestion des données</div><div class="si-sub">Export, sauvegarde, suppression</div></div>
+        <div class="chev">›</div>
+      </div>
+      <div class="settings-item" onclick="toast('Confidentialité : RGPD, journal d\u2019accès')">
+        <div class="si-icon">🛡️</div>
+        <div class="si-body"><div class="si-title">Confidentialité & traçabilité</div><div class="si-sub">Journal d'accès aux dossiers</div></div>
+        <div class="chev">›</div>
+      </div>
+      <div class="settings-item" onclick="toast('Aide et mentions légales')">
+        <div class="si-icon">❓</div>
+        <div class="si-body"><div class="si-title">Aide & mentions légales</div><div class="si-sub">Version 1.0.0 (MVP)</div></div>
+        <div class="chev">›</div>
+      </div>
+    </div>
+
+    <div class="section-gap"></div>
+    <button class="btn btn-danger" onclick="go('login')">Se déconnecter</button>
+  </div>
+</section>
+
+<!-- ============ FEUILLES MODALES & TOAST ============ -->
+<div class="sheet-backdrop" id="backdrop" onclick="closeSheets()"></div>
+
+<div class="sheet" id="sheet-visit">
+  <div class="grab"></div>
+  <div class="sheet-title">Nouvelle visite</div>
+  <div class="field">
+    <label>Patient concerné</label>
+    <select><option>Lambert, Janine</option><option>Bernard, Henri</option><option>Rossi, Lucia</option><option>＋ Nouveau patient…</option></select>
+  </div>
+  <div class="field-row">
+    <div class="field"><label>Date</label><input class="input" type="date" value="2025-10-16"></div>
+    <div class="field"><label>Heure</label><input class="input" type="time" value="09:00"></div>
+  </div>
+  <div class="field">
+    <label>Motif de la visite</label>
+    <input class="input" placeholder="Ex. : pansement, injection, surveillance…">
+  </div>
+  <div class="field">
+    <label>Statut initial</label>
+    <select><option>Prévue</option><option>Urgente</option></select>
+  </div>
+  <button class="btn btn-primary" onclick="closeSheets();toast('Visite créée · ajoutée à l\u2019agenda ✓')">Créer la visite</button>
+  <div style="height:10px;"></div>
+  <button class="btn btn-ghost" onclick="closeSheets()">Annuler</button>
+</div>
+
+<div class="sheet" id="sheet-dar">
+  <div class="grab"></div>
+  <div class="sheet-title">Nouvelle transmission DAR</div>
+  <div class="field">
+    <label>Données (D)</label>
+    <textarea placeholder="Faits observés, mesures, constantes…"></textarea>
+  </div>
+  <div class="field">
+    <label>Actions (A)</label>
+    <textarea placeholder="Soins réalisés, éducation, coordination…"></textarea>
+  </div>
+  <div class="field">
+    <label>Résultats (R)</label>
+    <textarea placeholder="Réponse du patient, évaluation…"></textarea>
+  </div>
+  <div class="field">
+    <label>Auteur</label>
+    <input class="input" value="Marc Dupont, IDE · 14/10 2025 9h25" readonly>
+  </div>
+  <button class="btn btn-primary" onclick="closeSheets();toast('Transmission enregistrée et horodatée ✓')">Enregistrer</button>
+  <div style="height:10px;"></div>
+  <button class="btn btn-ghost" onclick="closeSheets()">Annuler</button>
+</div>
+
+<div class="sheet" id="sheet-confirm">
+  <div class="grab"></div>
+  <div class="sheet-title">Terminer l'intervention ?</div>
+  <div style="font-size:14px;color:var(--c-text-2);line-height:1.6;margin-bottom:18px;">
+    L'intervention de <b style="color:var(--c-text);">Mme Lambert</b> sera marquée <b style="color:var(--c-success);">Terminée</b>, horodatée et synchronisée. Les champs vides ne pourront plus être modifiés sans traçabilité.
+  </div>
+  <button class="btn btn-accent" onclick="closeSheets();go('dashboard');toast('Intervention terminée ✓ · 9h22')">✓ Confirmer la fin</button>
+  <div style="height:10px;"></div>
+  <button class="btn btn-ghost" onclick="closeSheets()">Continuer l'intervention</button>
+</div>
+
+<div class="toast" id="toast"><span>✓</span><span id="toast-msg"></span></div>
+
+</div>
+</div>
+
+<script src="../js/prototype.js"></script>
+</body>
+</html>

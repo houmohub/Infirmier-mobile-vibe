@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Infirmier Mobile — Système de design</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/design-system.css">
+<style>
+  body { display: block; padding: 0; background: #e9edf3; }
+  .ds-wrap { max-width: 1080px; margin: 0 auto; padding: 48px 24px 80px; font-family: 'Inter', 'Roboto', sans-serif; }
+  .ds-wrap h1 { font-size: 30px; letter-spacing: -.02em; }
+  .ds-wrap h2 { font-size: 20px; margin: 44px 0 16px; padding-top: 20px; border-top: 1px solid #d7dee8; }
+  .ds-wrap h2:first-of-type { border-top: none; }
+  .ds-wrap p { color: #5b6b7f; font-size: 14px; line-height: 1.6; margin-top: 6px; }
+  .ds-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+  .swatch { background: #fff; border: 1px solid #e3e9f0; border-radius: 14px; padding: 14px; box-shadow: 0 1px 2px rgba(16,24,40,.05); }
+  .swatch .sw-color { height: 64px; border-radius: 10px; margin-bottom: 10px; }
+  .swatch b { font-size: 13px; display: block; }
+  .swatch span { font-size: 12px; color: #8a97a8; }
+  .demo-panel { background: #fff; border: 1px solid #e3e9f0; border-radius: 16px; padding: 20px; box-shadow: 0 1px 2px rgba(16,24,40,.05); }
+  .demo-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .demo-row > * { width: auto; min-width: 130px; }
+  .type-sample { margin: 10px 0; }
+  .ds-dark { margin-top: 16px; background: #0f1720; border-radius: 16px; padding: 20px; }
+  .ds-dark .swatch, .ds-dark .demo-panel { background: #182230; border-color: #26344a; color: #e6edf5; }
+  .ds-dark .swatch span { color: #9fb0c3; }
+</style>
+</head>
+<body>
+<div class="ds-wrap">
+  <h1>🎨 Infirmier Mobile — Système de design</h1>
+  <p style="max-width:680px;">Direction artistique 1 — <b style="color:#1a2233;">Clinique minimaliste</b>. Fond blanc et gris très clair, bleu médical principal, turquoise secondaire, typographie Inter/Roboto, cartes arrondies, ombres discrètes, contraste élevé. Tous les tokens et composants ci-dessous sont le référentiel unique utilisé dans le <a href="prototype/prototype.html" style="color:#1567d2;font-weight:700;">prototype navigable</a>.</p>
+
+  <h2>1. Couleurs</h2>
+  <div class="ds-grid">
+    <div class="swatch"><div class="sw-color" style="background:#1567d2;"></div><b>Bleu médical (primaire)</b><span>#1567D2 — actions, navigation, liens</span></div>
+    <div class="swatch"><div class="sw-color" style="background:#0d4fa8;"></div><b>Bleu foncé (appui)</b><span>#0D4FA8 — état pressé</span></div>
+    <div class="swatch"><div class="sw-color" style="background:#0fb5a6;"></div><b>Turquoise (secondaire)</b><span>#0FB5A6 — actions secondaires, accents</span></div>
+    <div class="swatch"><div class="sw-color" style="background:#f6f8fb;border:1px solid #e3e9f0;"></div><b>Fond d'écran</b><span>#F6F8FB — gris très clair</span></div>
+    <div class="swatch"><div class="sw-color" style="background:#1a2233;"></div><b>Texte principal</b><span>#1A2233 — contraste élevé</span></div>
+    <div class="swatch"><div class="sw-color" style="background:#e5484d;"></div><b>Danger / alerte</b><span>#E5484D — hors seuil, non réalisé</span></div>
+    <div class="swatch"><div class="sw-color" style="background:#188554;"></div><b>Succès</b><span>#188554 — visite terminée, validée</span></div>
+    <div class="swatch"><div class="sw-color" style="background:#b45309;"></div><b>Vigilance</b><span>#B45309 — hors ligne, modifié</span></div>
+  </div>
+
+  <h2>2. Typographie — Inter / Roboto</h2>
+  <div class="demo-panel">
+    <div class="type-sample" style="font-size:28px;font-weight:800;">Titre d'écran — 28 / Bold 800</div>
+    <div class="type-sample" style="font-size:18px;font-weight:800;">Titre de section — 18 / Bold 800</div>
+    <div class="type-sample" style="font-size:15px;font-weight:700;">Titre de carte — 15 / Bold 700</div>
+    <div class="type-sample" style="font-size:14px;">Corps de texte — 14 / Regular 400</div>
+    <div class="type-sample" style="font-size:12px;color:#5b6b7f;">Légende et métadonnées — 12 / Medium 600</div>
+    <div class="type-sample" style="font-size:11px;color:#8a97a8;">Horodatage, traçabilité — 11 / Regular 400</div>
+  </div>
+
+  <h2>3. Composants récurrents</h2>
+  <div class="demo-panel">
+    <p style="margin:0 0 12px;"><b style="color:#1a2233;">Boutons</b> (hauteur minimale 52 px — usage tactile à une main)</p>
+    <div class="demo-row">
+      <button class="btn btn-primary" style="width:180px;">Action primaire</button>
+      <button class="btn btn-accent" style="width:180px;">Action turquoise</button>
+      <button class="btn btn-outline" style="width:180px;">Secondaire</button>
+      <button class="btn btn-danger" style="width:180px;">Destructif</button>
+    </div>
+  </div>
+  <div class="demo-panel" style="margin-top:14px;">
+    <p style="margin:0 0 12px;"><b style="color:#1a2233;">Pastilles de statut des visites</b></p>
+    <div class="demo-row">
+      <span class="chip chip-blue">Prévue</span>
+      <span class="chip chip-teal">En cours</span>
+      <span class="chip chip-green"><span class="dot"></span>Terminée</span>
+      <span class="chip chip-red"><span class="dot"></span>Non réalisée</span>
+      <span class="chip chip-amber"><span class="dot"></span>Modifiée</span>
+      <span class="chip chip-gray">Archivé</span>
+    </div>
+  </div>
+  <div class="demo-panel" style="margin-top:14px;">
+    <p style="margin:0 0 12px;"><b style="color:#1a2233;">Champs de formulaire & cartes</b></p>
+    <div class="field" style="max-width:340px;">
+      <label>Champ standard (focus bleu)</label>
+      <input class="input" placeholder="Saisie…">
+    </div>
+    <div class="field" style="max-width:340px;">
+      <label>Champ avec unité</label>
+      <div class="input-affix"><input class="input" value="36.8"><span class="affix">°C</span></div>
+    </div>
+    <div class="field" style="max-width:340px;margin-bottom:4px;">
+      <label>Champ en erreur</label>
+      <input class="input error" value="14,2">
+      <div class="error-msg">⚠ Valeur hors plage attendue — vérifiez la saisie</div>
+    </div>
+  </div>
+
+  <h2>4. États interactifs</h2>
+  <div class="demo-panel">
+    <div class="sync-banner">⟳ Hors ligne — 2 visites en attente de synchronisation</div>
+    <div style="display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap;">
+      <div style="flex:1;min-width:240px;">
+        <div class="sk-row"><div class="sk-circle skeleton"></div><div style="flex:1;"><div class="sk-line skeleton" style="width:60%;"></div><div class="sk-line skeleton" style="width:40%;"></div></div></div>
+        <div class="sk-row"><div class="sk-circle skeleton"></div><div style="flex:1;"><div class="sk-line skeleton" style="width:55%;"></div><div class="sk-line skeleton" style="width:45%;"></div></div></div>
+        <p style="font-size:12px;">Chargement (squelettes)</p>
+      </div>
+      <div style="flex:1;min-width:240px;" class="empty-state" >
+        <div class="es-icon">👥</div>
+        <div class="es-title">État vide</div>
+        <div class="es-text">Aucun patient trouvé pour cette recherche.</div>
+      </div>
+    </div>
+  </div>
+
+  <h2>5. Mode sombre</h2>
+  <div class="ds-dark">
+    <div class="ds-grid">
+      <div class="swatch"><div class="sw-color" style="background:#0f1720;"></div><b>Fond</b><span>#0F1720</span></div>
+      <div class="swatch"><div class="sw-color" style="background:#182230;"></div><b>Surface</b><span>#182230</span></div>
+      <div class="swatch"><div class="sw-color" style="background:#6aa5f8;"></div><b>Primaire</b><span>#6AA5F8</span></div>
+      <div class="swatch"><div class="sw-color" style="background:#2dd4bf;"></div><b>Turquoise</b><span>#2DD4BF</span></div>
+    </div>
+  </div>
+
+  <h2>6. Grille & ergonomie à une main</h2>
+  <div class="demo-panel">
+    <p style="margin:0;">• Marge latérale 16 px · gouttière 12 px · rayon de carte 16 px.<br>
+    • Zone d'action principale dans le tiers inférieur de l'écran (boutons, FAB à 92 px du bas).<br>
+    • Cibles tactiles ≥ 48 px, formulaires en sections pliables, saisie numérique dédiée pour les constantes.<br>
+    • Barre de navigation fixe : Accueil · Patients · Agenda · Dossiers.</p>
+  </div>
+
+  <h2>7. Navigation du prototype</h2>
+  <div class="demo-panel">
+    <p style="margin:0;">Barre d'outils en haut du prototype pour sauter d'écran en écran, ou flèches ← → du clavier. Chaque écran reste navigable comme dans l'application réelle (onglets, cartes cliquables, feuilles modales, confirmations).</p>
+  </div>
+</div>
+</body>
+</html>
