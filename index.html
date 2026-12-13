@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Infirmier Mobile — Maquettes UI/UX Android</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Inter', 'Roboto', sans-serif; background: #f6f8fb; color: #1a2233; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 56px 24px 80px; }
+  .logo { width: 72px; height: 72px; background: #1567d2; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 34px; color: #fff; margin-bottom: 20px; }
+  h1 { font-size: 34px; letter-spacing: -.02em; }
+  .sub { font-size: 16px; color: #5b6b7f; margin: 10px 0 34px; max-width: 620px; line-height: 1.6; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+  .card { background: #fff; border: 1px solid #e3e9f0; border-radius: 16px; padding: 22px; text-decoration: none; color: inherit; display: block; box-shadow: 0 1px 2px rgba(16,24,40,.05); }
+  .card:hover { box-shadow: 0 4px 14px rgba(16,24,40,.08); }
+  .card .ic { font-size: 28px; margin-bottom: 12px; }
+  .card h2 { font-size: 17px; margin-bottom: 6px; }
+  .card p { font-size: 13px; color: #5b6b7f; line-height: 1.55; }
+  .screens { margin-top: 40px; }
+  .screens h2 { font-size: 20px; margin-bottom: 14px; }
+  .screens ul { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; }
+  .screens li { background: #fff; border: 1px solid #e3e9f0; border-radius: 10px; padding: 11px 14px; font-size: 13px; font-weight: 600; color: #1a2233; }
+  .screens li span { color: #1567d2; font-weight: 800; margin-right: 8px; }
+  footer { margin-top: 48px; font-size: 12px; color: #8a97a8; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo">✚</div>
+  <h1>Infirmier Mobile</h1>
+  <p class="sub">Maquettes UI/UX Android haute-fidélité pour un infirmier indépendant en soins polyvalents à domicile. Direction artistique validée : <b style="color:#1a2233;">Clinique minimaliste</b> — fond clair, bleu médical, turquoise d'accent, typographie Inter/Roboto, cartes arrondies, ombres discrètes, contraste élevé, mode clair et sombre.</p>
+
+  <div class="cards">
+    <a class="card" href="prototype/prototype.html">
+      <div class="ic">📱</div>
+      <h2>Prototype navigable</h2>
+      <p>Les 10 écrans cliquables dans un cadre Android 390×844 : navigation inférieure, parcours patients → fiche → intervention → constantes → historique, feuilles modales, états hors ligne et confirmations. Flèches ← → pour dérouler tous les écrans.</p>
+    </a>
+    <a class="card" href="design-system.html">
+      <div class="ic">🎨</div>
+      <h2>Système de design</h2>
+      <p>Tokens de couleurs, typographie, composants récurrents (boutons, cartes, champs, pastilles de statut), états interactifs (chargement, vide, hors ligne, erreur) et déclinaison mode sombre.</p>
+    </a>
+    <a class="card" href="README.md">
+      <div class="ic">🗺️</div>
+      <h2>Parcours utilisateur & spécifications</h2>
+      <p>Flux de navigation entre écrans, description détaillée de chaque maquette, exigences d'accessibilité et de sécurité des données de santé.</p>
+    </a>
+  </div>
+
+  <div class="screens">
+    <h2>Écrans maquettés</h2>
+    <ul>
+      <li><span>1</span>Connexion</li>
+      <li><span>2</span>Tableau de bord</li>
+      <li><span>3</span>Liste des patients</li>
+      <li><span>4</span>Fiche patient</li>
+      <li><span>5</span>Agenda (jour / semaine)</li>
+      <li><span>6</span>Intervention infirmière</li>
+      <li><span>7</span>Constantes vitales</li>
+      <li><span>8</span>Historique clinique</li>
+      <li><span>9</span>Transmissions DAR</li>
+      <li><span>10</span>Paramètres</li>
+    </ul>
+  </div>
+
+  <footer>Infirmier Mobile · MVP sans IA décisionnelle — les alertes cliniques restent des aides à la vigilance et ne remplacent pas le jugement infirmier.<br>
+  Stack cible : React Native · Expo · TypeScript · Supabase/PostgreSQL · SQLite chiffré (hors ligne).</footer>
+</div>
+</body>
+</html>
