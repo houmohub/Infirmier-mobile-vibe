@@ -8,6 +8,7 @@ import { spacing, type } from '@/theme/tokens';
 import { patientById, patientLabel, visitesDuJour } from '@/data/mock';
 import { enregistrerIntervention } from '@/data/repository';
 import { formatFr } from '@/data/horodatage';
+import { synchroniser } from '@/sync/syncService';
 
 const ACTES = [
   'Nettoyage plaie sérum physiologique',
@@ -51,6 +52,7 @@ export default function Intervention() {
         conduite,
         statut,
       });
+      synchroniser().catch(() => undefined);
       return formatFr(enregistree.horodatageCreation);
     } finally {
       setEnregistrement(false);

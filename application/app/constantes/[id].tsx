@@ -8,6 +8,7 @@ import { spacing, type } from '@/theme/tokens';
 import { patientById, patientLabel } from '@/data/mock';
 import { enregistrerConstantes } from '@/data/repository';
 import { formatFr } from '@/data/horodatage';
+import { synchroniser } from '@/sync/syncService';
 
 type Vital = { cle: string; label: string; valeur: string; unite: string; seuilHaut?: number; alerte?: boolean };
 
@@ -68,6 +69,7 @@ export default function Constantes() {
         commentaire,
       });
       setConfirmation(formatFr(enregistree.date));
+      synchroniser().catch(() => undefined);
     } finally {
       setEnregistrement(false);
     }

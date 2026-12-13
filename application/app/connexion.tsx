@@ -2,14 +2,39 @@ import React from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Btn, Field, Screen } from '@/components/ui';
+import { Btn, Field, Screen, SyncBanner } from '@/components/ui';
 import { useTheme } from '@/theme/ThemeContext';
 import { spacing, type } from '@/theme/tokens';
+import { getSupabase, supabaseConfigure } from '@/supabase/client';
 
 export default function Connexion() {
   const { colors } = useTheme();
   const [identifiant, setIdentifiant] = React.useState('m.dupont@cab-infirmier.fr');
   const [motDePasse, setMotDePasse] = React.useState('');
+  const [erreur, setErreur] = React.useState<string | null>(null);
+  const [connexionEnCours, setConnexionEnCours] = React.useState(false);
+
+  const seConnecter = async () => {
+    setErreur(null);
+    const supabase = getSupabase();
+    if (!supabase) {
+      router.replace('/(tabs)');
+      return;
+    }
+    setConnexionEnCours(true);
+    try {
+      const { error } = await supabase.auth.signInWithPassword({ email: identifiant.trim(), password: motDePasse });
+      if (error) {
+        setErreur('Identifiant ou mot de passe incorrect.');
+        return;
+      }
+      router.replace('/(tabs)');
+    } catch {
+      setErreur('Connexion impossible — vérifiez le réseau ou utilisez le mode hors ligne.');
+    } finally {
+      setConnexionEnCours(false);
+    }
+  };
 
   return (
     <Screen>
@@ -40,10 +65,13 @@ export default function Connexion() {
               >
                 Mot de passe oublié ?
               </Text>
-              <Btn label="Se connecter" onPress={() => router.replace('/(tabs)')} />
+              {erreur ? <SyncBanner label={`⚠ ${erreur}`} /> : null}
+              <Btn label={connexionEnCours ? 'Connexion…' : 'Se connecter'} disabled={connexionEnCours} onPress={seConnecter} />
               <View style={[styles.secure, { backgroundColor: colors.primarySoft }]}>
                 <Text style={[type.caption, { color: colors.primary, fontWeight: '700', textAlign: 'center' }]}>
-                  🔒 Connexion chiffrée · conformité confidentialité des données de santé
+                  {supabaseConfigure()
+                    ? '🔒 Authentification Supabase · session chiffrée dans le Keychain'
+                    : '🔒 Mode hors ligne local — configurez Supabase (.env) pour la synchronisation'}
                 </Text>
               </View>
             </View>

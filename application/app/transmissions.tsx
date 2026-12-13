@@ -8,6 +8,7 @@ import { spacing, type } from '@/theme/tokens';
 import { patientById, patientLabel, transmissionsDAR as transmissionsDemo, type DAR } from '@/data/mock';
 import { enregistrerTransmission, listerTransmissions, listerAudit } from '@/data/repository';
 import { formatFr } from '@/data/horodatage';
+import { synchroniser } from '@/sync/syncService';
 
 export default function Transmissions() {
   const { colors } = useTheme();
@@ -38,6 +39,7 @@ export default function Transmissions() {
       setDonnees('');
       setActions('');
       setResultats('');
+      synchroniser().catch(() => undefined);
     } finally {
       setEnregistrement(false);
     }

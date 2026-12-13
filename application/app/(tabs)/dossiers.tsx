@@ -9,22 +9,10 @@ import { radius, spacing, type } from '@/theme/tokens';
 import { constantesRecentes, transmissionsDAR, visitesDuJour, type Constante } from '@/data/mock';
 import { listerConstantes } from '@/data/repository';
 import { formatFr } from '@/data/horodatage';
+import { LineChart } from '@/components/LineChart';
 
-function EvolChart({ mesures }: { mesures: Constante[] }) {
-  const { colors } = useTheme();
-  return (
-    <View style={{ marginTop: spacing.s }}>
-      <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10, height: 110 }}>
-        {mesures.map((c) => (
-          <View key={c.id} style={{ flex: 1, alignItems: 'center', gap: 4 }}>
-            <Text style={[type.caption, { color: colors.primary, fontWeight: '800' }]}>{c.taSystolique}</Text>
-            <View style={{ width: '60%', height: ((c.taSystolique - 120) / 30) * 70, borderRadius: 4, backgroundColor: colors.primarySoft }} />
-            <Text style={[type.caption, { color: colors.text3 }]}>{c.date.slice(0, 5)}</Text>
-          </View>
-        ))}
-      </View>
-    </View>
-  );
+function courants(points: { valeur: number; label: string }[]): { valeur: number; label: string }[] {
+  return [...points].reverse();
 }
 
 export default function Dossiers() {
@@ -64,11 +52,28 @@ export default function Dossiers() {
           {onglet === 'const' ? (
             <>
               <Card style={{ marginTop: spacing.l }}>
-                <CardTitle>Pression artérielle systolique — 30 derniers jours</CardTitle>
-                <EvolChart mesures={mesures} />
+                <CardTitle>Pression artérielle systolique — évolution</CardTitle>
+                <LineChart
+                  points={courants(mesures.map((c) => ({ valeur: c.taSystolique, label: c.date })))}
+                  couleur={colors.primary}
+                  min={120}
+                  max={150}
+                  unite="mmHg"
+                />
                 <Text style={[type.caption, { color: colors.text2, marginTop: 8 }]}>
-                  Dernière mesure : 142 mmHg · au-dessus du seuil (140) — aide à la vigilance
+                  Seuil de vigilance : 140 mmHg — aide à la vigilance, pas une décision automatique
                 </Text>
+              </Card>
+              <Card>
+                <CardTitle>Glycémie — évolution</CardTitle>
+                <LineChart
+                  points={courants(mesures.filter((c) => c.glycemie != null).map((c) => ({ valeur: c.glycemie as number, label: c.date })))}
+                  couleur={colors.danger}
+                  min={0.6}
+                  max={1.8}
+                  unite="g/L"
+                  zoneCible={[0.7, 1.26]}
+                />
               </Card>
               <Card>
                 <CardTitle>Dernières mesures</CardTitle>

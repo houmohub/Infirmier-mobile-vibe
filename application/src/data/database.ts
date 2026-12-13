@@ -89,6 +89,15 @@ function migrer(base: SQLite.SQLiteDatabase): void {
     CREATE INDEX IF NOT EXISTS idx_transmissions_patient ON transmissions (patient_id, horodatage_creation);
     CREATE INDEX IF NOT EXISTS idx_audit_entite ON audit_journal (entite, entite_id);
   `);
+  ajouterColonneSiAbsente(base, 'interventions', 'sync_statut', "TEXT NOT NULL DEFAULT 'local'");
+  ajouterColonneSiAbsente(base, 'transmissions', 'sync_statut', "TEXT NOT NULL DEFAULT 'local'");
+}
+
+function ajouterColonneSiAbsente(base: SQLite.SQLiteDatabase, table: string, colonne: string, definition: string): void {
+  const colonnes = base.getAllSync<{ name: string }>(`PRAGMA table_info(${table})`);
+  if (!colonnes.some((c) => c.name === colonne)) {
+    base.execSync(`ALTER TABLE ${table} ADD COLUMN ${colonne} ${definition};`);
+  }
 }
 
 export async function getBase(): Promise<SQLite.SQLiteDatabase> {

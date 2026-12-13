@@ -6,6 +6,8 @@ import { Btn, Card, Chip, Screen, SectionHeader, SyncBanner, TimelineItem, Visit
 import { useTheme } from '@/theme/ThemeContext';
 import { spacing, type } from '@/theme/tokens';
 import { patientById, patientLabel, visitesDuJour } from '@/data/mock';
+import { compterLocales, synchroniser } from '@/sync/syncService';
+import { Pressable } from 'react-native';
 
 function Stat({ label, value, sub, hero, danger }: { label: string; value: string; sub?: string; hero?: boolean; danger?: boolean }) {
   const { colors } = useTheme();
@@ -27,6 +29,15 @@ export default function Dashboard() {
   const { colors } = useTheme();
   const aVenir = visitesDuJour.filter((v) => v.statut === 'prevue' || v.statut === 'en_cours');
   const terminees = visitesDuJour.filter((v) => v.statut === 'terminee');
+  const [enAttente, setEnAttente] = React.useState<number | null>(null);
+
+  React.useEffect(() => {
+    compterLocales().then(setEnAttente);
+  }, []);
+
+  const relancerSync = () => {
+    synchroniser().then(() => compterLocales().then(setEnAttente));
+  };
 
   return (
     <Screen>
@@ -38,7 +49,13 @@ export default function Dashboard() {
           </View>
         </View>
         <ScrollView contentContainerStyle={{ padding: spacing.l, paddingBottom: spacing.xxxl }}>
-          <SyncBanner label="⟳ Hors ligne — 2 visites en attente de synchronisation" />
+          {enAttente === null ? null : enAttente > 0 ? (
+            <Pressable onPress={relancerSync}>
+              <SyncBanner label={`⟳ ${enAttente} élément${enAttente > 1 ? 's' : ''} en attente de synchronisation — toucher pour réessayer`} />
+            </Pressable>
+          ) : (
+            <SyncBanner label="✓ Synchronisé avec Supabase — toutes les données sont à jour" tone="blue" />
+          )}
 
           <View style={styles.statGrid}>
             <Stat label="Visites aujourd'hui" value="9" sub="3 réalisées · 6 à venir" hero />
