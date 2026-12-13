@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "Infirmier Mobile",
+    "slug": "infirmier-mobile",
+    "version": "0.1.0",
+    "scheme": "infirmiermobile",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "backgroundColor": "#F6F8FB",
+    "splash": {
+      "backgroundColor": "#1567D2",
+      "resizeMode": "contain"
+    },
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "fr.cabinfirmier.infirmiermobile",
+      "edgeToEdgeEnabled": true,
+      "softwareKeyboardLayoutMode": "pan"
+    },
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}
